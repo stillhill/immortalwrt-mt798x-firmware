@@ -51,6 +51,19 @@ if ! grep -q '^CONFIG_PACKAGE_luci-theme-argon=' .config; then
 fi
 echo "360T7 config: Argon theme enabled"
 
+# Drop oxidns (and its LuCI app / Chinese strings) inherited from rax3000m/config.
+sed -i \
+  -e 's/^CONFIG_PACKAGE_oxidns=y$/# CONFIG_PACKAGE_oxidns is not set/' \
+  -e 's/^CONFIG_PACKAGE_luci-app-oxidns=y$/# CONFIG_PACKAGE_luci-app-oxidns is not set/' \
+  -e 's/^CONFIG_PACKAGE_luci-i18n-oxidns-zh-cn=y$/# CONFIG_PACKAGE_luci-i18n-oxidns-zh-cn is not set/' \
+  .config
+if grep -q '^CONFIG_PACKAGE_oxidns=y$' .config || \
+   grep -q '^CONFIG_PACKAGE_luci-app-oxidns=y$' .config; then
+  echo "ERROR: oxidns could not be disabled in .config" >&2
+  exit 1
+fi
+echo "360T7 config: oxidns disabled"
+
 # .config must select the 108M UBI device, NOT the 127M all-in-one UBI variant.
 grep -q '^CONFIG_TARGET_mediatek_filogic_DEVICE_qihoo_360t7=y$' .config || {
   echo "ERROR: .config does not enable DEVICE_qihoo_360t7" >&2
