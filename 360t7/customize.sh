@@ -39,6 +39,18 @@ else
   echo "WARNING: $BASE_CONFIG missing, using 360t7/config as-is" >&2
 fi
 
+# Enable Argon theme (and its Chinese UI strings) in the firmware image itself.
+# The theme's 30_luci-theme-argon uci-defaults sets luci.main.mediaurlbase to
+# /luci-static/argon on first boot, so the image ships with Argon active.
+sed -i \
+  -e 's/^# CONFIG_PACKAGE_luci-theme-argon is not set$/CONFIG_PACKAGE_luci-theme-argon=y/' \
+  -e 's/^# CONFIG_PACKAGE_luci-i18n-argon-config-zh-cn is not set$/CONFIG_PACKAGE_luci-i18n-argon-config-zh-cn=y/' \
+  .config
+if ! grep -q '^CONFIG_PACKAGE_luci-theme-argon=' .config; then
+  echo 'CONFIG_PACKAGE_luci-theme-argon=y' >> .config
+fi
+echo "360T7 config: Argon theme enabled"
+
 # .config must select the 108M UBI device, NOT the 127M all-in-one UBI variant.
 grep -q '^CONFIG_TARGET_mediatek_filogic_DEVICE_qihoo_360t7=y$' .config || {
   echo "ERROR: .config does not enable DEVICE_qihoo_360t7" >&2
