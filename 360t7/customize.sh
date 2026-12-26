@@ -52,6 +52,9 @@ fi
 echo "360T7 config: Argon theme enabled"
 
 # Drop oxidns (and its LuCI app / Chinese strings) inherited from rax3000m/config.
+# common/customize.sh clones luci-app-oxidns into package/ unconditionally, so
+# remove that package directory too.
+rm -rf package/luci-app-oxidns
 sed -i \
   -e 's/^CONFIG_PACKAGE_oxidns=y$/# CONFIG_PACKAGE_oxidns is not set/' \
   -e 's/^CONFIG_PACKAGE_luci-app-oxidns=y$/# CONFIG_PACKAGE_luci-app-oxidns is not set/' \
